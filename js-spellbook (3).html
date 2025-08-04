@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JavaScript: The Digital Spell Book</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Georgia", serif;
+        background: #0a0a0a;
+        color: #f0e6d2;
+        overflow-x: hidden;
+        min-height: 100vh;
+      }
+
+      /* Magical background */
+      .magic-bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+          ellipse at center,
+          #1a1a2e 0%,
+          #0a0a0a 100%
+        );
+        z-index: -2;
+      }
+
+      .stars {
+        position: fixed;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+      }
+
+      .star {
+        position: absolute;
+        width: 2px;
+        height: 2px;
+        background: #fff;
+        border-radius: 50%;
+        animation: twinkle 3s infinite;
+      }
+
+      @keyframes twinkle {
+        0%,
+        100% {
+          opacity: 0;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+
+      /* Header */
+      .header {
+        text-align: center;
+        padding: 40px 20px;
+        position: relative;
+        z-index: 10;
+      }
+
+      .title {
+        font-size: 2.5em;
+        background: linear-gradient(45deg, #ffd700, #ff6b6b, #4ecdc4, #ffd700);
+        background-size: 300% 300%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: gradientShift 5s ease infinite;
+        text-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+        margin-bottom: 15px;
+        line-height: 1.2;
+      }
+
+      @keyframes gradientShift {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+
+      .subtitle {
+        font-size: 1.2em;
+        color: #a090d0;
+        font-style: italic;
+      }
+
+      /* Mobile Navigation */
+      .mobile-nav-toggle {
+        display: none;
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1000;
+        background: rgba(26, 26, 46, 0.95);
+        border: 1px solid rgba(160, 144, 208, 0.3);
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .mobile-nav-toggle span {
+        display: block;
+        width: 24px;
+        height: 2px;
+        background: #a090d0;
+        margin: 2px 0;
+        transition: all 0.3s ease;
+      }
+
+      .mobile-nav-toggle.active span:nth-child(1) {
+        transform: translateY(6px) rotate(45deg);
+      }
+
+      .mobile-nav-toggle.active span:nth-child(2) {
+        opacity: 0;
+      }
+
+      .mobile-nav-toggle.active span:nth-child(3) {
+        transform: translateY(-6px) rotate(-45deg);
+      }
+
+      .mobile-nav-toggle:hover {
+        background: rgba(160, 144, 208, 0.2);
+      }
+
+      /* Navigation */
+      .nav-menu {
+        position: sticky;
+        top: 0;
+        background: rgba(26, 26, 46, 0.95);
+        backdrop-filter: blur(10px);
+        padding: 15px 0;
+        z-index: 100;
+        margin-bottom: 40px;
+        border-bottom: 1px solid rgba(160, 144, 208, 0.3);
+      }
+
+      .nav-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 0 20px;
+      }
+
+      .nav-link {
+        color: #a090d0;
+        text-decoration: none;
+        padding: 8px 16px;
+        border-radius: 20px;
+        transition: all 0.3s ease;
+        font-size: 14px;
+      }
+
+      .nav-link:hover {
+        background: rgba(160, 144, 208, 0.2);
+        color: #ffd700;
+      }
+
+      /* Spell Book Container */
+      .spell-book {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+        position: relative;
+      }
+
+      /* Floating orbs */
+      .orb {
+        position: absolute;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 30% 30%,
+          rgba(255, 255, 255, 0.3),
+          transparent
+        );
+        filter: blur(1px);
+        animation: float 6s infinite ease-in-out;
+        pointer-events: none;
+      }
+
+      .orb1 {
+        background-color: rgba(255, 107, 107, 0.3);
+        top: 10%;
+        left: 10%;
+        animation-delay: 0s;
+      }
+
+      .orb2 {
+        background-color: rgba(78, 205, 196, 0.3);
+        top: 60%;
+        right: 10%;
+        animation-delay: 2s;
+      }
+
+      .orb3 {
+        background-color: rgba(255, 215, 0, 0.3);
+        bottom: 20%;
+        left: 15%;
+        animation-delay: 4s;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0) scale(1);
+        }
+        50% {
+          transform: translateY(-30px) scale(1.1);
+        }
+      }
+
+      /* Spell Cards */
+      .spell-section {
+        margin: 40px 0;
+        opacity: 0;
+        transform: translateY(50px);
+        animation: fadeInUp 1s forwards;
+      }
+
+      .spell-section:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+      .spell-section:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+      .spell-section:nth-child(4) {
+        animation-delay: 0.6s;
+      }
+      .spell-section:nth-child(5) {
+        animation-delay: 0.8s;
+      }
+      .spell-section:nth-child(6) {
+        animation-delay: 1s;
+      }
+      .spell-section:nth-child(7) {
+        animation-delay: 1.2s;
+      }
+      .spell-section:nth-child(8) {
+        animation-delay: 1.4s;
+      }
+
+      @keyframes fadeInUp {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .spell-card {
+        background: rgba(26, 26, 46, 0.8);
+        border: 2px solid rgba(160, 144, 208, 0.3);
+        border-radius: 20px;
+        padding: 25px;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+      }
+
+      .spell-card:hover {
+        border-color: rgba(255, 215, 0, 0.5);
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(255, 215, 0, 0.2);
+      }
+
+      .spell-card::before {
+        content: "";
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        right: -2px;
+        bottom: -2px;
+        background: linear-gradient(45deg, #ffd700, #ff6b6b, #4ecdc4, #a090d0);
+        border-radius: 20px;
+        opacity: 0;
+        z-index: -1;
+        transition: opacity 0.3s ease;
+      }
+
+      .spell-card:hover::before {
+        opacity: 0.3;
+        animation: borderRotate 3s linear infinite;
+      }
+
+      @keyframes borderRotate {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .spell-title {
+        font-size: 1.6em;
+        color: #ffd700;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .spell-icon {
+        font-size: 1.2em;
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+      }
+
+      .spell-content {
+        line-height: 1.6;
+        color: #e0d0ff;
+        font-size: 1em;
+      }
+
+      /* Interactive Demo */
+      .demo-container {
+        background: rgba(10, 10, 10, 0.8);
+        border-radius: 15px;
+        padding: 20px;
+        margin-top: 25px;
+        border: 1px solid rgba(160, 144, 208, 0.3);
+      }
+
+      .demo-title {
+        color: #4ecdc4;
+        font-size: 1.1em;
+        margin-bottom: 15px;
+        text-align: center;
+      }
+
+      .code-block {
+        background: #1a1a2e;
+        border-radius: 10px;
+        padding: 15px;
+        margin: 10px 0;
+        font-family: "Courier New", monospace;
+        position: relative;
+        overflow-x: auto;
+        font-size: 0.9em;
+      }
+
+      .code-block code {
+        color: #4ecdc4;
+        line-height: 1.5;
+      }
+
+      .keyword {
+        color: #ff6b6b;
+      }
+      .string {
+        color: #ffd700;
+      }
+      .function {
+        color: #a090d0;
+      }
+      .comment {
+        color: #666;
+        font-style: italic;
+      }
+      .number {
+        color: #66d9ef;
+      }
+
+      /* Interactive buttons */
+      .magic-button {
+        background: linear-gradient(45deg, #4ecdc4, #44a3aa);
+        border: none;
+        color: white;
+        padding: 12px 25px;
+        border-radius: 30px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        margin: 8px;
+        display: inline-block;
+        min-width: 120px;
+      }
+
+      .magic-button:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 20px rgba(78, 205, 196, 0.4);
+      }
+
+      .magic-button:active {
+        transform: scale(0.95);
+      }
+
+      .magic-button.small {
+        padding: 8px 16px;
+        font-size: 14px;
+        margin: 5px;
+        min-width: auto;
+      }
+
+      .demo-output {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+        padding: 15px;
+        margin-top: 15px;
+        min-height: 40px;
+        text-align: center;
+        font-size: 1em;
+        transition: all 0.3s ease;
+      }
+
+      /* Visual Variable Demo */
+      .variable-box {
+        display: inline-block;
+        background: rgba(78, 205, 196, 0.2);
+        border: 2px solid #4ecdc4;
+        border-radius: 10px;
+        padding: 12px 20px;
+        margin: 8px;
+        font-size: 0.95em;
+        transition: all 0.3s ease;
+      }
+
+      .variable-box:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4);
+      }
+
+      .variable-name {
+        color: #ff6b6b;
+        font-weight: bold;
+      }
+
+      .variable-value {
+        color: #ffd700;
+      }
+
+      /* Visual Array Demo */
+      .array-container {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 15px 0;
+      }
+
+      .array-item {
+        background: rgba(160, 144, 208, 0.3);
+        border: 2px solid #a090d0;
+        border-radius: 10px;
+        padding: 12px 15px;
+        font-size: 1em;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        min-width: 80px;
+        text-align: center;
+      }
+
+      .array-item:hover {
+        background: rgba(160, 144, 208, 0.5);
+        transform: translateY(-5px);
+      }
+
+      .array-item.highlight {
+        background: rgba(255, 215, 0, 0.3);
+        border-color: #ffd700;
+        animation: glow 1s ease;
+      }
+
+      @keyframes glow {
+        0%,
+        100% {
+          box-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+        }
+        50% {
+          box-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+        }
+      }
+
+      /* Loop Visualization */
+      .loop-visual {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 15px;
+        margin: 15px 0;
+        min-height: 80px;
+        flex-wrap: wrap;
+      }
+
+      .loop-item {
+        width: 50px;
+        height: 50px;
+        background: rgba(78, 205, 196, 0.2);
+        border: 2px solid #4ecdc4;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2em;
+        opacity: 0;
+        transform: scale(0);
+      }
+
+      .loop-item.active {
+        animation: loopAppear 0.5s forwards;
+      }
+
+      @keyframes loopAppear {
+        to {
+          opacity: 1;
+          transform: scale(1) rotate(360deg);
+        }
+      }
+
+      /* Function Flow Visualization */
+      .function-flow {
+        background: #1a1a2e;
+        border-radius: 15px;
+        padding: 15px;
+        margin: 15px 0;
+        font-size: 0.9em;
+      }
+
+      .flow-step {
+        background: rgba(78, 205, 196, 0.2);
+        border-left: 4px solid #4ecdc4;
+        padding: 8px 15px;
+        margin: 8px 0;
+        opacity: 0.3;
+        transition: all 0.3s ease;
+      }
+
+      .flow-step.active {
+        opacity: 1;
+        background: rgba(78, 205, 196, 0.4);
+        transform: translateX(10px);
+      }
+
+      /* Object Visualization */
+      .object-visual {
+        background: rgba(26, 26, 46, 0.6);
+        border: 2px solid #a090d0;
+        border-radius: 15px;
+        padding: 15px;
+        margin: 15px auto;
+        max-width: 100%;
+      }
+
+      .object-property {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px;
+        margin: 4px 0;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        font-size: 0.9em;
+      }
+
+      .object-property:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateX(5px);
+      }
+
+      .property-key {
+        color: #ff6b6b;
+        font-weight: bold;
+      }
+
+      .property-value {
+        color: #ffd700;
+      }
+
+      /* DOM Manipulation Visual */
+      .dom-playground {
+        background: white;
+        color: #333;
+        border-radius: 10px;
+        padding: 15px;
+        margin: 15px 0;
+        min-height: 120px;
+        font-size: 0.9em;
+      }
+
+      .dom-element {
+        background: #f0f0f0;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        padding: 12px;
+        margin: 8px;
+        transition: all 0.3s ease;
+      }
+
+      .dom-element.modified {
+        background: #ffe6e6;
+        border-color: #ff6b6b;
+        transform: scale(1.05);
+      }
+
+      /* Event Demo Area */
+      .event-area {
+        background: rgba(78, 205, 196, 0.1);
+        border: 2px dashed #4ecdc4;
+        border-radius: 15px;
+        padding: 30px;
+        margin: 15px 0;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        min-height: 120px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .event-area:hover {
+        background: rgba(78, 205, 196, 0.2);
+      }
+
+      .event-bubble {
+        position: absolute;
+        width: 30px;
+        height: 30px;
+        background: radial-gradient(
+          circle,
+          rgba(78, 205, 196, 0.8),
+          transparent
+        );
+        border-radius: 50%;
+        pointer-events: none;
+        animation: ripple 1s ease-out forwards;
+      }
+
+      @keyframes ripple {
+        to {
+          width: 200px;
+          height: 200px;
+          opacity: 0;
+        }
+      }
+
+      /* Input fields */
+      .spell-input {
+        width: 100%;
+        max-width: 100%;
+        padding: 10px 15px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 2px solid rgba(160, 144, 208, 0.3);
+        border-radius: 25px;
+        color: white;
+        font-size: 16px;
+        margin: 10px auto;
+        display: block;
+        transition: all 0.3s ease;
+      }
+
+      .spell-input:focus {
+        outline: none;
+        border-color: #4ecdc4;
+        box-shadow: 0 0 10px rgba(78, 205, 196, 0.3);
+      }
+
+      /* Quiz section */
+      .quiz-container {
+        background: rgba(26, 26, 46, 0.6);
+        border-radius: 15px;
+        padding: 15px;
+        margin: 15px 0;
+      }
+
+      .quiz-question {
+        font-size: 1.1em;
+        margin-bottom: 15px;
+        color: #ffd700;
+      }
+
+      .quiz-option {
+        background: rgba(78, 205, 196, 0.2);
+        border: 2px solid #4ecdc4;
+        border-radius: 10px;
+        padding: 12px;
+        margin: 8px 0;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .quiz-option:hover {
+        background: rgba(78, 205, 196, 0.4);
+        transform: translateX(10px);
+      }
+
+      .quiz-option.correct {
+        background: rgba(78, 205, 196, 0.5);
+        border-color: #4ecdc4;
+      }
+
+      .quiz-option.incorrect {
+        background: rgba(255, 107, 107, 0.3);
+        border-color: #ff6b6b;
+      }
+
+      /* Memory game */
+      .memory-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        max-width: 100%;
+        margin: 15px auto;
+      }
+
+      .memory-card {
+        aspect-ratio: 1;
+        background: rgba(160, 144, 208, 0.3);
+        border: 2px solid #a090d0;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8em;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+      }
+
+      .memory-card:hover {
+        transform: scale(1.05);
+      }
+
+      .memory-card.flipped {
+        background: rgba(78, 205, 196, 0.3);
+        border-color: #4ecdc4;
+      }
+
+      .memory-card.matched {
+        background: rgba(255, 215, 0, 0.3);
+        border-color: #ffd700;
+        animation: matchPulse 0.5s ease;
+      }
+
+      @keyframes matchPulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+      }
+
+      /* Scroll indicator */
+      .scroll-indicator {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 25px;
+        height: 40px;
+        border: 2px solid #a090d0;
+        border-radius: 15px;
+        opacity: 0.6;
+        animation: bounce 2s infinite;
+      }
+
+      .scroll-indicator::before {
+        content: "";
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 5px;
+        height: 5px;
+        background: #a090d0;
+        border-radius: 50%;
+        animation: scrollWheel 2s infinite;
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateX(-50%) translateY(0);
+        }
+        50% {
+          transform: translateX(-50%) translateY(8px);
+        }
+      }
+
+      @keyframes scrollWheel {
+        0% {
+          opacity: 1;
+          top: 8px;
+        }
+        100% {
+          opacity: 0;
+          top: 25px;
+        }
+      }
+
+      /* Canvas demo */
+      #particleCanvas {
+        border: 2px solid rgba(160, 144, 208, 0.3);
+        border-radius: 10px;
+        display: block;
+        margin: 15px auto;
+        background: rgba(0, 0, 0, 0.5);
+        cursor: crosshair;
+        max-width: 100%;
+        height: auto;
+      }
+
+      /* Button container */
+      .button-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin: 15px 0;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .title {
+          font-size: 2em;
+        }
+        .subtitle {
+          font-size: 1em;
+        }
+        .header {
+          padding: 30px 15px;
+        }
+        .spell-card {
+          padding: 20px;
+        }
+        .spell-title {
+          font-size: 1.4em;
+        }
+        .nav-menu {
+          position: relative;
+        }
+        .nav-container {
+          flex-direction: column;
+          gap: 10px;
+          display: none;
+        }
+        .nav-container.active {
+          display: flex;
+        }
+        .mobile-nav-toggle {
+          display: flex;
+        }
+        .orb {
+          width: 40px;
+          height: 40px;
+        }
+        .magic-button {
+          padding: 10px 20px;
+          font-size: 14px;
+          min-width: 100px;
+        }
+        .memory-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .memory-card {
+          font-size: 1.5em;
+        }
+        .event-area {
+          padding: 20px;
+        }
+        .spell-section {
+          margin: 30px 0;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .title {
+          font-size: 1.6em;
+        }
+        .spell-card {
+          padding: 15px;
+        }
+        .spell-title {
+          font-size: 1.2em;
+        }
+        .magic-button {
+          padding: 8px 15px;
+          font-size: 13px;
+          min-width: 90px;
+        }
+        .memory-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .memory-card {
+          font-size: 1.3em;
+        }
+        .event-area {
+          padding: 15px;
+        }
+        .loop-item {
+          width: 40px;
+          height: 40px;
+          font-size: 1em;
+        }
+        .variable-box {
+          padding: 8px 12px;
+          margin: 5px;
+          font-size: 0.85em;
+        }
+      }
+
+      /* Additional animations */
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-10px);
+        }
+        75% {
+          transform: translateX(10px);
+        }
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg) scale(1);
+        }
+        50% {
+          transform: rotate(180deg) scale(1.2);
+        }
+        100% {
+          transform: rotate(360deg) scale(1);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="magic-bg"></div>
+    <div class="stars" id="stars"></div>
+
+    <!-- Mobile Navigation Toggle -->
+    <div class="mobile-nav-toggle" id="mobileNavToggle">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+
+    <header class="header">
+      <h1 class="title">JavaScript: The Digital Spell Book</h1>
+      <p class="subtitle">Discover the magic that brings websites to life</p>
+    </header>
+
+    <nav class="nav-menu">
+      <div class="nav-container" id="navContainer">
+        <a href="#intro" class="nav-link">✨ Introduction</a>
+        <a href="#variables" class="nav-link">💎 Variables</a>
+        <a href="#functions" class="nav-link">🎭 Functions</a>
+        <a href="#arrays" class="nav-link">📚 Arrays</a>
+        <a href="#objects" class="nav-link">🏰 Objects</a>
+        <a href="#dom" class="nav-link">🎨 DOM Magic</a>
+        <a href="#events" class="nav-link">⚡ Events</a>
+        <a href="#loops" class="nav-link">🔄 Loops</a>
+        <a href="#projects" class="nav-link">🎮 Mini Games</a>
+      </div>
+    </nav>
+
+    <div class="spell-book">
+      <div class="orb orb1"></div>
+      <div class="orb orb2"></div>
+      <div class="orb orb3"></div>
+
+      <!-- Introduction Section -->
+      <section class="spell-section" id="intro">
+        <div class="spell-card">
+          <h2 class="spell-title">
+            <span class="spell-icon">✨</span>
+            Welcome to the Magical World of JavaScript!
+          </h2>
+          <div class="spell-content">
+            <p>
+              Imagine you're a wizard, and your computer is your magical realm.
+              JavaScript is your spell book - the collection of magical words
+              that bring your digital world to life!
+            </p>
+
+            <div class="demo-container">
+              <h3 class="demo-title">🎯 Your First Magic Spell</h3>
+              <p style="text-align: center; margin-bottom: 20px">
+                Click the wand to cast your first JavaScript spell!
+              </p>
+              <div style="text-align: center">
+                <button
+                  class="magic-button"
+                  onclick="firstSpell()"
+                  style="font-size: 1.3em; padding: 10px 30px"
+                >
+                  🪄 Cast Spell!
+                </button>
+                <div
+                  id="firstSpellOutput"
+                  class="demo-output"
+                  style="margin-top: 30px; font-size: 1.2em"
+                >
+                  Ready to begin your magical journey?
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top: 30px">
+              <h3 style="color: #4ecdc4; text-align: center">
+                What Can JavaScript Do?
+              </h3>
+              <div
+                style="
+                  display: grid;
+                  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                  gap: 15px;
+                  margin-top: 15px;
+                  font-size: 13px;
+                "
+              >
+                <div class="variable-box">
+                  <div>🎮 Create Games</div>
+                </div>
+                <div class="variable-box">
+                  <div>📱 Build Apps</div>
+                </div>
+                <div class="variable-box">
+                  <div>🎨 Animate Pages</div>
+                </div>
+                <div class="variable-box">
+                  <div>💬 User Input</div>
+                </div>
+                <div class="variable-box">
+                  <div>📊 Display Data</div>
+                </div>
+                <div class="variable-box">
+                  <div>🌐 Connect to APIs</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Variables Section -->
+      <section class="spell-section" id="variables">
+        <div class="spell-card">
+          <h2 class="spell-title">
+            <span class="spell-icon">💎</span>
+            Variables - Magical Storage Boxes
+          </h2>
+          <div class="spell-content">
+            <p>
+              Variables are like magical boxes where you can store anything -
+              numbers, text, or even other boxes!
+            </p>
+
+            <div class="demo-container">
+              <h3 class="demo-title">📦 Creating Your First Variable</h3>
+              <div class="code-block">
+                <code>
+                  <span class="comment"
+                    >// Let's create a magical storage box!</span
+                  ><br />
+                  <span class="keyword">let</span> wizardName =
+                  <span class="string">"Merlin"</span>;<br />
+                  <span class="keyword">let</span> magicPower =
+                  <span class="number">100</span>;<br />
+                  <span class="keyword">let</span> hasWand =
+                  <span class="keyword">true</span>;
+                </code>
+              </div>
+
+              <div style="text-align: center; margin-top: 15px">
+                <p>Try changing the wizard's name:</p>
+                <input
+                  type="text"
+                  class="spell-input"
+                  id="wizardNameInput"
+                  placeholder="Enter wizard name"
+                />
+                <button class="magic-button small" onclick="updateWizard()">
+                  Update Wizard
+                </button>
+              </div>
+
+              <div
+                id="wizardDisplay"
+                style="text-align: center; margin-top: 15px"
+              >
+                <div class="variable-box">
+                  <span class="variable-name">wizardName:</span>
+                  <span class="variable-value" id="wizardNameValue"
+                    >"Merlin"</span
+                  >
+                </div>
+                <div class="variable-box">
+                  <span class="variable-name">magicPower:</span>
+                  <span class="variable-value" id="magicPowerValue">100</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="demo-container">
+              <h3 class="demo-title">🎯 Variable Types</h3>
+              <p style="text-align: center; margin-bottom: 15px">
+                Click each box to see what type of data it holds!
+              </p>
+              <div class="array-container">
+                <div class="array-item" onclick="showVariableType('string')">
+                  "Hello" <br /><small>String</small>
+                </div>
+                <div class="array-item" onclick="showVariableType('number')">
+                  42 <br /><small>Number</small>
+                </div>
+                <div class="array-item" onclick="showVariableType('boolean')">
+                  true <br /><small>Boolean</small>
+                </div>
+                <div class="array-item" onclick="showVariableType('array')">
+                  [1, 2, 3] <br /><small>Array</small>
+                </div>
+                <div class="array-item" onclick="showVariableType('object')">
+                  {x: 1} <br /><small>Object</small>
+                </div>
+              </div>
+              <div id="variableTypeOutput" class="demo-output"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Functions Section -->
+      <section class="spell-section" id="functions">
+        <div class="spell-card">
+          <h2 class="spell-title">
+            <span class="spell-icon">🎭</span>
+            Functions - Reusable Magic Spells
+          </h2>
+          <div class="spell-content">
+            <p>
+              Functions are like magic spells you can save and use whenever you
+              need them!
+            </p>
+
+            <div class="demo-container">
+              <h3 class="demo-title">🪄 Create Your Own Spell</h3>
+              <div class="code-block">
+                <code>
+                  <span class="keyword">function</span>
+                  <span class="function">castFireball</span>() {<br />
+                  &nbsp;&nbsp;<span class="keyword">return</span>
+                  <span class="string">"🔥 Fireball launched!"</span>;<br />
+                  }<br /><br />
+                  <span class="comment">// Arrow function (modern magic)</span
+                  ><br />
+                  <span class="keyword">const</span> heal = () =>
+                  <span class="string">"❤️ +50 HP!"</span>;
+                </code>
+              </div>
+              <div class="button-container">
+                <button class="magic-button" onclick="castSpell('fireball')">
+                  🔥 Fireball
+                </button>
+                <button class="magic-button" onclick="castSpell('heal')">
+                  ❤️ Heal
+                </button>
+                <button class="magic-button" onclick="castSpell('shield')">
+                  🛡️ Shield
+                </button>
+              </div>
+              <div id="spellOutput" class="demo-output"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Arrays Section -->
+      <section class="spell-section" id="arrays">
+        <div class="spell-card">
+          <h2 class="spell-title">
+            <span class="spell-icon">📚</span>
+            Arrays - Magical Lists
+          </h2>
+          <div class="spell-content">
+            <p>
+              Arrays are like magical scrolls that can hold multiple items in
+              order!
+            </p>
+
+            <div class="demo-container">
+              <h3 class="demo-title">🎒 Your Spell Inventory</h3>
+              <div class="code-block">
+                <code>
+                  <span class="keyword">let</span> spellInventory = [<span
+                    class="string"
+                    >"Fireball"</span
+                  >, <span class="string">"Heal"</span>,
+                  <span class="string">"Shield"</span>,
+                  <span class="string">"Teleport"</span>];
+                </code>
+              </div>
+              <div id="arrayDemo" class="array-container">
+                <!-- Array items will be generated by JavaScript -->
+              </div>
+              <div class="button-container">
+                <button class="magic-button small" onclick="addSpell()">
+                  ➕ Add Spell
+                </button>
+                <button class="magic-button small" onclick="removeSpell()">
+                  ➖ Remove Last
+                </button>
+                <button class="magic-button small" onclick="shuffleSpells()">
+                  🔀 Shuffle
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Objects Section -->
+      <section class="spell-section" id="objects">
+        <div class="spell-card">
+          <h2 class="spell-title">
+            <span class="spell-icon">🏰</span>
+            Objects - Complex Magic Items
+          </h2>
+          <div class="spell-content">
+            <p>Objects are like magical artifacts with multiple properties!</p>
+
+            <div class="demo-container">
+              <h3 class="demo-title">🧙‍♂️ Character Stats</h3>
+              <div class="object-visual" id="characterStats">
+                <div class="object-property">
+                  <span class="property-key">name:</span>
+                  <span class="property-value">"Gandalf"</span>
+                </div>
+                <div class="object-property">
+                  <span class="property-key">level:</span>
+                  <span class="property-value">20</span>
+                </div>
+                <div class="object-property">
+                  <span class="property-key">health:</span>
+                  <span class="property-value">100</span>
+                </div>
+                <div class="object-property">
+                  <span class="property-key">mana:</span>
+                  <span class="property-value">150</span>
+                </div>
+              </div>
+              <div class="button-container">
+                <button class="magic-button small" onclick="levelUp()">
+                  ⬆️ Level Up!
+                </button>
+                <button class="magic-button small" onclick="takeDamage()">
+                  💥 Take Damage
+                </button>
+                <button class="magic-button small" onclick="restoreHealth()">
+                  💚 Heal
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DOM Magic Section -->
+      <section class="spell-section" id="dom">
+        <div class="spell-card">
+          <h2 class="spell-title">
+            <span class="spell-icon">🎨</span>
+            DOM Magic - Transforming Web Pages
+          </h2>
+          <div class="spell-content">
+            <p>
+              The DOM (Document Object Model) lets you change any part of a web
+              page with JavaScript magic!
+            </p>
+
+            <div class="demo-container">
+              <h3 class="demo-title">🎪 Transform Elements</h3>
+              <div class="dom-playground">
+                <div class="dom-element" id="transformMe">
+                  <h4>I'm a normal element</h4>
+                  <p>Click the buttons to transform me!</p>
+                </div>
+              </div>
+              <div class="button-container">
+                <button class="magic-button small" onclick="changeColor()">
+                  🎨 Change Color
+                </button>
+                <button class="magic-button small" onclick="changeSize()">
+                  📏 Change Size
+                </button>
+                <button class="magic-button small" onclick="addAnimation()">
+                  ✨ Animate
+                </button>
+                <button class="magic-button small" onclick="resetElement()">
+                  🔄 Reset
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Events Section -->
+      <section class="spell-section" id="events">
+        <div class="spell-card">
+          <h2 class="spell-title">
+            <span class="spell-icon">⚡</span>
+            Events - Magical Triggers
+          </h2>
+          <div class="spell-content">
+            <p>
+              Events are like magical sensors that detect when something
+              happens!
+            </p>
+
+            <div class="demo-container">
+              <h3 class="demo-title">🎯 Interactive Event Area</h3>
+              <div
+                class="event-area"
+                id="eventArea"
+                onclick="handleClick(event)"
+                onmousemove="handleMouseMove(event)"
+                onmouseleave="handleMouseLeave()"
+              >
+                <p id="eventText">Click, move, or hover here!</p>
+                <p id="coordinateText">Coordinates: X: 0, Y: 0</p>
+              </div>
+            </div>
+
+            <div class="demo-container">
+              <h3 class="demo-title">⌨️ Keyboard Magic</h3>
+              <p style="text-align: center">Type in the box below:</p>
+              <input
+                type="text"
+                class="spell-input"
+                id="keyboardInput"
+                onkeyup="handleKeyPress(event)"
+                placeholder="Type something magical..."
+              />
+              <div id="keyboardOutput" class="demo-output">
+                Start typing to see the magic!
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Loops Section -->
+      <section class="spell-section" id="loops">
+        <div class="spell-card">
+          <h2 class="spell-title">
+            <span class="spell-icon">🔄</span>
+            Loops - Repetition Spells
+          </h2>
+          <div class="spell-content">
+            <p>
+              Loops let you repeat magic spells multiple times automatically!
+            </p>
+
+            <div class="demo-container">
+              <h3 class="demo-title">🎯 Loop Visualization</h3>
+              <div class="loop-visual" id="loopVisual">
+                <!-- Loop items will be added by JavaScript -->
+              </div>
+              <div style="text-align: center">
+                <button class="magic-button" onclick="demonstrateLoop()">
+                  🔄 Run Loop Magic
+                </button>
+              </div>
+            </div>
+
+            <div class="demo-container">
+              <h3 class="demo-title">🌟 Create Magic Particles</h3>
+              <canvas id="particleCanvas" width="600" height="300"></canvas>
+              <div class="button-container">
+                <button class="magic-button small" onclick="startParticles()">
+                  ✨ Start Particles
+                </button>
+                <button class="magic-button small" onclick="stopParticles()">
+                  ⏹️ Stop
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mini Games Section -->
+      <section class="spell-section" id="projects">
+        <div class="spell-card">
+          <h2 class="spell-title">
+            <span class="spell-icon">🎮</span>
+            Mini Games - Test Your Skills!
+          </h2>
+          <div class="spell-content">
+            <div class="demo-container">
+              <h3 class="demo-title">🧠 JavaScript Quiz</h3>
+              <div class="quiz-container">
+                <div class="quiz-question" id="quizQuestion">
+                  What keyword is used to declare a variable in JavaScript?
+                </div>
+                <div class="quiz-option" onclick="checkAnswer(0)">var</div>
+                <div class="quiz-option" onclick="checkAnswer(1)">let</div>
+                <div class="quiz-option" onclick="checkAnswer(2)">const</div>
+                <div class="quiz-option" onclick="checkAnswer(3)">
+                  All of the above
+                </div>
+              </div>
+              <div id="quizResult" class="demo-output"></div>
+            </div>
+
+            <div class="demo-container">
+              <h3 class="demo-title">🎴 Memory Game</h3>
+              <div class="memory-grid" id="memoryGrid">
+                <!-- Memory cards will be generated by JavaScript -->
+              </div>
+              <div style="text-align: center">
+                <button class="magic-button" onclick="initMemoryGame()">
+                  🔄 New Game
+                </button>
+                <p id="memoryScore">Moves: 0</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="scroll-indicator"></div>
+
+    <script>
+      // Mobile navigation toggle
+      const mobileNavToggle = document.getElementById("mobileNavToggle");
+      const navContainer = document.getElementById("navContainer");
+
+      mobileNavToggle.addEventListener("click", () => {
+        mobileNavToggle.classList.toggle("active");
+        navContainer.classList.toggle("active");
+      });
+
+      // Close mobile menu when clicking a link
+      document.querySelectorAll(".nav-link").forEach((link) => {
+        link.addEventListener("click", () => {
+          mobileNavToggle.classList.remove("active");
+          navContainer.classList.remove("active");
+        });
+      });
+
+      // Generate stars
+      function createStars() {
+        const starsContainer = document.getElementById("stars");
+        const starCount = 100;
+
+        for (let i = 0; i < starCount; i++) {
+          const star = document.createElement("div");
+          star.className = "star";
+          star.style.left = Math.random() * 100 + "%";
+          star.style.top = Math.random() * 100 + "%";
+          star.style.animationDelay = Math.random() * 3 + "s";
+          starsContainer.appendChild(star);
+        }
+      }
+
+      createStars();
+
+      // Hide scroll indicator when scrolling
+      window.addEventListener("scroll", () => {
+        const scrollIndicator = document.querySelector(".scroll-indicator");
+        if (window.scrollY > 100) {
+          scrollIndicator.style.opacity = "0";
+        } else {
+          scrollIndicator.style.opacity = "0.6";
+        }
+      });
+
+      // Add parallax effect to orbs
+      window.addEventListener("scroll", () => {
+        const scrolled = window.pageYOffset;
+        const orbs = document.querySelectorAll(".orb");
+        orbs.forEach((orb, index) => {
+          const speed = 0.5 + index * 0.1;
+          orb.style.transform = `translateY(${scrolled * speed}px)`;
+        });
+      });
+
+      // First spell function
+      function firstSpell() {
+        const output = document.getElementById("firstSpellOutput");
+        const messages = [
+          "✨ Congratulations! You've cast your first spell! ✨",
+          "🌟 The magic flows through you! 🌟",
+          "🎉 Welcome to the wizarding world of JavaScript! 🎉",
+          "⚡ Your journey has begun! ⚡",
+        ];
+        const randomMessage =
+          messages[Math.floor(Math.random() * messages.length)];
+        output.innerHTML = randomMessage;
+        output.style.animation = "none";
+        setTimeout(() => {
+          output.style.animation = "pulse 1s ease";
+        }, 10);
+      }
+
+      // Variable demo functions
+      let wizardName = "Merlin";
+      let magicPower = 100;
+
+      function updateWizard() {
+        const input = document.getElementById("wizardNameInput");
+        if (input.value.trim()) {
+          wizardName = input.value;
+          magicPower = Math.floor(Math.random() * 150) + 50;
+          document.getElementById(
+            "wizardNameValue"
+          ).textContent = `"${wizardName}"`;
+          document.getElementById("magicPowerValue").textContent = magicPower;
+          input.value = "";
+        }
+      }
+
+      function showVariableType(type) {
+        const output = document.getElementById("variableTypeOutput");
+        const explanations = {
+          string:
+            'Strings are text wrapped in quotes. Example: "Hello, World!"',
+          number: "Numbers can be whole or decimal. Example: 42 or 3.14",
+          boolean:
+            "Booleans are true or false values. Perfect for yes/no decisions!",
+          array: "Arrays are ordered lists. Access items by position: array[0]",
+          object: "Objects store data with named properties: object.property",
+        };
+        output.innerHTML = `<strong>${type.toUpperCase()}:</strong> ${
+          explanations[type]
+        }`;
+      }
+
+      // Spell casting functions
+      function castSpell(spellType) {
+        const output = document.getElementById("spellOutput");
+        const spells = {
+          fireball: "🔥 Fireball launched! Dealing 50 damage!",
+          heal: "❤️ Healing spell cast! +50 HP restored!",
+          shield: "🛡️ Magic shield activated! Defense +20!",
+        };
+        output.innerHTML = spells[spellType];
+        output.style.animation = "none";
+        setTimeout(() => {
+          output.style.animation = "glow 1s ease";
+        }, 10);
+      }
+
+      // Array demo
+      let spellInventory = ["Fireball", "Heal", "Shield", "Teleport"];
+
+      function renderArray() {
+        const container = document.getElementById("arrayDemo");
+        container.innerHTML = "";
+        spellInventory.forEach((spell, index) => {
+          const item = document.createElement("div");
+          item.className = "array-item";
+          item.innerHTML = `[${index}] ${spell}`;
+          item.onclick = () => highlightArrayItem(item);
+          container.appendChild(item);
+        });
+      }
+
+      function highlightArrayItem(element) {
+        element.classList.add("highlight");
+        setTimeout(() => {
+          element.classList.remove("highlight");
+        }, 1000);
+      }
+
+      function addSpell() {
+        const newSpells = [
+          "Lightning",
+          "Freeze",
+          "Invisibility",
+          "Fly",
+          "Transform",
+        ];
+        const randomSpell =
+          newSpells[Math.floor(Math.random() * newSpells.length)];
+        spellInventory.push(randomSpell);
+        renderArray();
+      }
+
+      function removeSpell() {
+        if (spellInventory.length > 0) {
+          spellInventory.pop();
+          renderArray();
+        }
+      }
+
+      function shuffleSpells() {
+        for (let i = spellInventory.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [spellInventory[i], spellInventory[j]] = [
+            spellInventory[j],
+            spellInventory[i],
+          ];
+        }
+        renderArray();
+      }
+
+      renderArray();
+
+      // Object demo
+      let character = {
+        name: "Gandalf",
+        level: 20,
+        health: 100,
+        mana: 150,
+      };
+
+      function updateCharacterDisplay() {
+        const statsDiv = document.getElementById("characterStats");
+        statsDiv.innerHTML = `
+                <div class="object-property">
+                    <span class="property-key">name:</span>
+                    <span class="property-value">"${character.name}"</span>
+                </div>
+                <div class="object-property">
+                    <span class="property-key">level:</span>
+                    <span class="property-value">${character.level}</span>
+                </div>
+                <div class="object-property">
+                    <span class="property-key">health:</span>
+                    <span class="property-value">${character.health}</span>
+                </div>
+                <div class="object-property">
+                    <span class="property-key">mana:</span>
+                    <span class="property-value">${character.mana}</span>
+                </div>
+            `;
+      }
+
+      function levelUp() {
+        character.level++;
+        character.health = Math.min(character.health + 10, 150);
+        character.mana = Math.min(character.mana + 15, 200);
+        updateCharacterDisplay();
+      }
+
+      function takeDamage() {
+        character.health = Math.max(character.health - 20, 0);
+        updateCharacterDisplay();
+      }
+
+      function restoreHealth() {
+        character.health = Math.min(character.health + 30, 100);
+        character.mana = Math.max(character.mana - 10, 0);
+        updateCharacterDisplay();
+      }
+
+      // DOM manipulation
+      function changeColor() {
+        const element = document.getElementById("transformMe");
+        const colors = ["#ff6b6b", "#4ecdc4", "#ffd700", "#a090d0"];
+        const randomColor = colors[Math.floor(Math.random() * colors.length)];
+        element.style.backgroundColor = randomColor;
+        element.classList.add("modified");
+      }
+
+      function changeSize() {
+        const element = document.getElementById("transformMe");
+        const currentScale = element.style.transform || "scale(1)";
+        const newScale =
+          currentScale === "scale(1)" ? "scale(1.2)" : "scale(1)";
+        element.style.transform = newScale;
+        element.classList.add("modified");
+      }
+
+      function addAnimation() {
+        const element = document.getElementById("transformMe");
+        element.style.animation = "spin 1s ease";
+        setTimeout(() => {
+          element.style.animation = "";
+        }, 1000);
+      }
+
+      function resetElement() {
+        const element = document.getElementById("transformMe");
+        element.style = "";
+        element.classList.remove("modified");
+      }
+
+      // Event handlers
+      function handleClick(event) {
+        const area = event.currentTarget;
+        const rect = area.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+
+        // Create ripple effect
+        const bubble = document.createElement("div");
+        bubble.className = "event-bubble";
+        bubble.style.left = x - 15 + "px";
+        bubble.style.top = y - 15 + "px";
+        area.appendChild(bubble);
+
+        setTimeout(() => bubble.remove(), 1000);
+
+        document.getElementById("eventText").textContent =
+          "Clicked! Magic activated!";
+      }
+
+      function handleMouseMove(event) {
+        const rect = event.currentTarget.getBoundingClientRect();
+        const x = Math.round(event.clientX - rect.left);
+        const y = Math.round(event.clientY - rect.top);
+        document.getElementById(
+          "coordinateText"
+        ).textContent = `Coordinates: X: ${x}, Y: ${y}`;
+      }
+
+      function handleMouseLeave() {
+        document.getElementById("eventText").textContent =
+          "Come back! The magic awaits!";
+        document.getElementById("coordinateText").textContent =
+          "Mouse left the area";
+      }
+
+      function handleKeyPress(event) {
+        const output = document.getElementById("keyboardOutput");
+        const key = event.key;
+        const code = event.keyCode || event.which;
+        output.innerHTML = `You pressed: <strong>${key}</strong> (Code: ${code})`;
+
+        if (event.target.value.toLowerCase().includes("magic")) {
+          output.innerHTML += "<br>✨ Magic word detected! ✨";
+        }
+      }
+
+      // Loop demonstration
+      function demonstrateLoop() {
+        const container = document.getElementById("loopVisual");
+        container.innerHTML = "";
+
+        for (let i = 1; i <= 5; i++) {
+          setTimeout(() => {
+            const item = document.createElement("div");
+            item.className = "loop-item active";
+            item.textContent = i;
+            container.appendChild(item);
+          }, i * 300);
+        }
+      }
+
+      // Particle system
+      let particleAnimation;
+      const canvas = document.getElementById("particleCanvas");
+      const ctx = canvas.getContext("2d");
+      const particles = [];
+
+      class Particle {
+        constructor(x, y) {
+          this.x = x;
+          this.y = y;
+          this.vx = (Math.random() - 0.5) * 2;
+          this.vy = (Math.random() - 0.5) * 2;
+          this.size = Math.random() * 5 + 2;
+          this.color = `hsl(${Math.random() * 360}, 70%, 60%)`;
+          this.life = 100;
+        }
+
+        update() {
+          this.x += this.vx;
+          this.y += this.vy;
+          this.life -= 2;
+          this.size *= 0.98;
+        }
+
+        draw() {
+          ctx.save();
+          ctx.globalAlpha = this.life / 100;
+          ctx.fillStyle = this.color;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Add new particles
+        if (Math.random() > 0.8) {
+          particles.push(
+            new Particle(
+              Math.random() * canvas.width,
+              Math.random() * canvas.height
+            )
+          );
+        }
+
+        // Update and draw particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const particle = particles[i];
+          particle.update();
+          particle.draw();
+
+          if (particle.life <= 0) {
+            particles.splice(i, 1);
+          }
+        }
+
+        particleAnimation = requestAnimationFrame(animateParticles);
+      }
+
+      function startParticles() {
+        if (!particleAnimation) {
+          animateParticles();
+        }
+      }
+
+      function stopParticles() {
+        cancelAnimationFrame(particleAnimation);
+        particleAnimation = null;
+        particles.length = 0;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+
+      // Quiz game
+      const quizQuestions = [
+        {
+          question: "What keyword is used to declare a variable in JavaScript?",
+          options: ["var", "let", "const", "All of the above"],
+          correct: 3,
+        },
+        {
+          question: "Which symbol is used for comments in JavaScript?",
+          options: ["#", "//", "<!--", "**"],
+          correct: 1,
+        },
+        {
+          question: "What does DOM stand for?",
+          options: [
+            "Document Object Model",
+            "Data Object Management",
+            "Dynamic Object Model",
+            "Digital Object Method",
+          ],
+          correct: 0,
+        },
+      ];
+
+      let currentQuestion = 0;
+
+      function checkAnswer(index) {
+        const options = document.querySelectorAll(".quiz-option");
+        const result = document.getElementById("quizResult");
+
+        if (index === quizQuestions[currentQuestion].correct) {
+          options[index].classList.add("correct");
+          result.innerHTML = "✅ Correct! Well done!";
+        } else {
+          options[index].classList.add("incorrect");
+          options[quizQuestions[currentQuestion].correct].classList.add(
+            "correct"
+          );
+          result.innerHTML = "❌ Not quite. Try again!";
+        }
+
+        setTimeout(() => {
+          currentQuestion = (currentQuestion + 1) % quizQuestions.length;
+          loadQuestion();
+        }, 2000);
+      }
+
+      function loadQuestion() {
+        const q = quizQuestions[currentQuestion];
+        document.getElementById("quizQuestion").textContent = q.question;
+        const options = document.querySelectorAll(".quiz-option");
+        options.forEach((option, index) => {
+          option.textContent = q.options[index];
+          option.classList.remove("correct", "incorrect");
+        });
+        document.getElementById("quizResult").innerHTML = "";
+      }
+
+      // Memory game
+      const emojis = ["🔥", "❄️", "⚡", "🌟", "🌙", "☀️", "🌈", "💎"];
+      let memoryCards = [];
+      let flippedCards = [];
+      let moves = 0;
+      let matches = 0;
+
+      function initMemoryGame() {
+        const grid = document.getElementById("memoryGrid");
+        grid.innerHTML = "";
+        memoryCards = [];
+        flippedCards = [];
+        moves = 0;
+        matches = 0;
+        document.getElementById("memoryScore").textContent = "Moves: 0";
+
+        // Create pairs
+        const gamePairs = [...emojis, ...emojis];
+
+        // Shuffle
+        for (let i = gamePairs.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [gamePairs[i], gamePairs[j]] = [gamePairs[j], gamePairs[i]];
+        }
+
+        // Create cards
+        gamePairs.forEach((emoji, index) => {
+          const card = document.createElement("div");
+          card.className = "memory-card";
+          card.dataset.emoji = emoji;
+          card.dataset.index = index;
+          card.textContent = "?";
+          card.onclick = () => flipCard(card);
+          grid.appendChild(card);
+          memoryCards.push(card);
+        });
+      }
+
+      function flipCard(card) {
+        if (
+          flippedCards.length >= 2 ||
+          card.classList.contains("flipped") ||
+          card.classList.contains("matched")
+        ) {
+          return;
+        }
+
+        card.classList.add("flipped");
+        card.textContent = card.dataset.emoji;
+        flippedCards.push(card);
+
+        if (flippedCards.length === 2) {
+          moves++;
+          document.getElementById(
+            "memoryScore"
+          ).textContent = `Moves: ${moves}`;
+
+          if (flippedCards[0].dataset.emoji === flippedCards[1].dataset.emoji) {
+            flippedCards.forEach((c) => c.classList.add("matched"));
+            matches++;
+            flippedCards = [];
+
+            if (matches === emojis.length) {
+              setTimeout(() => {
+                alert(`Congratulations! You won in ${moves} moves!`);
+              }, 500);
+            }
+          } else {
+            setTimeout(() => {
+              flippedCards.forEach((c) => {
+                c.classList.remove("flipped");
+                c.textContent = "?";
+              });
+              flippedCards = [];
+            }, 1000);
+          }
+        }
+      }
+
+      // Initialize memory game on load
+      initMemoryGame();
+    </script>
+  </body>
+</html>
